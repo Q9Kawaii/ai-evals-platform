@@ -13,9 +13,9 @@ export function RadarPanel({ metrics }: { metrics: Metrics }) {
           <p className="p-4 text-sm text-muted">Not enough metrics measured to draw a chart.</p>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
-            <RadarChart data={data} outerRadius="72%">
+            <RadarChart data={data} outerRadius="66%" margin={{ top: 8, right: 40, bottom: 8, left: 40 }}>
               <PolarGrid stroke="var(--color-border)" />
-              <PolarAngleAxis dataKey="metric" tick={{ fill: 'var(--color-text)', fontSize: 12 }} />
+              <PolarAngleAxis dataKey="metric" tick={{ fill: 'var(--color-text)', fontSize: 11 }} />
               <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
               <Radar
                 dataKey="value"
