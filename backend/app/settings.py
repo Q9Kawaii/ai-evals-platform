@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     supabase_url: str = ""
     supabase_service_role_key: SecretStr | None = None
     supabase_jwt_secret: SecretStr | None = None
+    jwt_leeway_s: int = 30  # raise locally if your PC clock drifts
 
     # Limits (PLAN §8)
     max_tests_per_run: int = 50

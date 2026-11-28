@@ -79,7 +79,8 @@ def optional_user(authorization: str | None = Header(default=None),
         raise HTTPException(401, "Use 'Authorization: Bearer <token>'.")
     secret = settings.supabase_jwt_secret.get_secret_value() if settings.supabase_jwt_secret else None
     try:
-        return verify_token(token, supabase_url=settings.supabase_url, jwt_secret=secret)
+        return verify_token(token, supabase_url=settings.supabase_url, jwt_secret=secret,
+                            leeway=settings.jwt_leeway_s)
     except AuthError as e:
         raise HTTPException(401, str(e)) from e
 

@@ -33,7 +33,7 @@ def _jwks_client(url: str) -> PyJWKClient:
 
 
 def verify_token(token: str, *, supabase_url: str, jwt_secret: str | None,
-                 jwks_client: PyJWKClient | None = None) -> User:
+                 jwks_client: PyJWKClient | None = None, leeway: int = LEEWAY_S) -> User:
     try:
         header = jwt.get_unverified_header(token)
     except jwt.PyJWTError as e:
@@ -46,7 +46,7 @@ def verify_token(token: str, *, supabase_url: str, jwt_secret: str | None,
             if not jwt_secret:
                 raise AuthError("Server can't verify HS256 tokens (no JWT secret set).")
             claims = jwt.decode(token, jwt_secret, algorithms=["HS256"], audience=AUDIENCE,
-                                issuer=issuer, options=options, leeway=LEEWAY_S)
+                                issuer=issuer, options=options, leeway=leeway)
         elif alg in ("ES256", "RS256"):
             if not supabase_url and jwks_client is None:
                 raise AuthError("Server can't verify tokens (no Supabase URL set).")
@@ -54,7 +54,7 @@ def verify_token(token: str, *, supabase_url: str, jwt_secret: str | None,
                 f"{supabase_url.rstrip('/')}/auth/v1/.well-known/jwks.json")
             key = client.get_signing_key_from_jwt(token).key
             claims = jwt.decode(token, key, algorithms=[alg], audience=AUDIENCE, issuer=issuer,
-                                options=options, leeway=LEEWAY_S)
+                                options=options, leeway=leeway)
         else:
             raise AuthError("Unsupported token algorithm.")
     except jwt.ExpiredSignatureError as e:
