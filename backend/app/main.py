@@ -4,7 +4,7 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from app.deps import limiter
-from app.routers import connection, health
+from app.routers import connection, gemini, health
 from app.settings import get_settings
 
 
@@ -22,6 +22,7 @@ def create_app() -> FastAPI:
     )
     app.include_router(health.router)
     app.include_router(connection.router)
+    app.include_router(gemini.router)
     return app
 
 
