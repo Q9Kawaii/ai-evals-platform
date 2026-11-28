@@ -78,3 +78,28 @@ def test_redact_generic_key_pattern() -> None:
 
 def test_redact_new_aq_key_format() -> None:
     assert "AQ." not in redact("err AQ.Zx9fakefakefakefakefakefake-_12 end")
+
+
+def test_retry_after_parsing() -> None:
+    from app.core.gemini import retry_after
+
+    assert retry_after(httpx.Response(429, headers={"retry-after": "7"})) == 7.0
+    body = {"error": {"details": [{"@type": "x.RetryInfo", "retryDelay": "17s"}]}}
+    assert retry_after(httpx.Response(429, json=body)) == 17.0
+    assert retry_after(httpx.Response(429, text="nope")) is None
+
+
+@respx.mock
+async def test_429_waits_for_retry_hint(monkeypatch: pytest.MonkeyPatch) -> None:
+    import app.core.gemini as g
+
+    waits: list[float] = []
+
+    async def fake_sleep(s: float) -> None:
+        waits.append(s)
+
+    monkeypatch.setattr(g.asyncio, "sleep", fake_sleep)
+    body = {"error": {"details": [{"retryDelay": "12s"}]}}
+    respx.post(URL).mock(side_effect=[httpx.Response(429, json=body), ok("x")])
+    assert await client().generate("hi") == "x"
+    assert waits == [12.0]
