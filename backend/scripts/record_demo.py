@@ -14,7 +14,6 @@ import asyncio
 import importlib.util
 import json
 import sys
-import time
 from pathlib import Path
 
 import httpx
@@ -35,25 +34,6 @@ MOCK = ROOT.parent / "mock_ai"
 
 async def public(host: str, port: int) -> list[str]:
     return ["93.184.216.34"]
-
-
-class PacedRunner(Runner):
-    """Waits so target calls are at least `pace` seconds apart. The wait happens before the
-    call starts, so it is not counted in the measured latency."""
-
-    def __init__(self, *args: object, pace: float, **kw: object) -> None:
-        super().__init__(*args, **kw)  # type: ignore[arg-type]
-        self._pace = pace
-        self._lock = asyncio.Lock()
-        self._last = 0.0
-
-    async def _ask(self, question: str):  # noqa: ANN202
-        async with self._lock:
-            delay = self._last + self._pace - time.monotonic()
-            if delay > 0:
-                await asyncio.sleep(delay)
-            self._last = time.monotonic()
-        return await super()._ask(question)
 
 
 def mock_client() -> httpx.AsyncClient:
@@ -98,11 +78,8 @@ async def main() -> None:
     http = mock_client() if a.mock else None
     target = TargetConfig(url=a.url, response_path=a.path, body_template=a.body)
     resolver = public if a.mock else default_resolver
-    if a.pace:
-        s = s.model_copy(update={"run_concurrency": 1})
-        runner: Runner = PacedRunner(target, llm, s, resolver=resolver, http=http, pace=a.pace)
-    else:
-        runner = Runner(target, llm, s, resolver=resolver, http=http)
+    rpm = max(1, int(60 / a.pace)) if a.pace else None
+    runner = Runner(target, llm, s, resolver=resolver, http=http, max_rpm=rpm)
     job = JobStore().create(len(tests), app_type=a.type, label=a.label, target_url=a.url)
     await run_job(job, runner, tests)
     out = job_out(job).model_dump()

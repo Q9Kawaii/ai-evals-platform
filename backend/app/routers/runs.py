@@ -46,6 +46,8 @@ class RunIn(BaseModel):
     app_type: AppType = "chatbot"
     label: str | None = Field(default=None, max_length=120)
     description: Description | None = None
+    max_rpm: int | None = Field(default=None, ge=1, le=600,
+                                description="Your AI's rate limit, in requests per minute.")
 
 
 class RunCreated(BaseModel):
@@ -136,7 +138,8 @@ async def create_run(
         response_path=t.response_path,
         description=body.description.model_dump() if body.description else {},
         tests=[x.model_dump() for x in tests])
-    runner = Runner(t, factory(key, settings.gemini_model), settings, resolver=resolver, http=http)
+    runner = Runner(t, factory(key, settings.gemini_model), settings, resolver=resolver, http=http,
+                    max_rpm=body.max_rpm)
     background.add_task(run_and_save, job, runner, tests, repo)
     return RunCreated(run_id=job.id, total=job.total)
 

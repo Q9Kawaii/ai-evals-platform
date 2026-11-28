@@ -26,15 +26,31 @@ CONSISTENCY_REPEATS = 3
 class Runner:
     def __init__(self, target: TargetConfig, llm: LLMClient, settings: Settings, *,
                  resolver: Resolver = default_resolver,
-                 http: httpx.AsyncClient | None = None) -> None:
+                 http: httpx.AsyncClient | None = None,
+                 max_rpm: int | None = None) -> None:
         self.target = target
         self.llm = llm
         self.s = settings
         self.resolver = resolver
         self.http = http
         self._first = True
+        # Respect the target's own rate limit: start calls at least this many seconds apart.
+        # The wait happens before the call, so it never counts toward measured latency.
+        self._interval = 60.0 / max_rpm + 0.5 if max_rpm else 0.0
+        self._pace_lock = asyncio.Lock()
+        self._last_start = 0.0
+
+    async def _wait_turn(self) -> None:
+        if not self._interval:
+            return
+        async with self._pace_lock:
+            delay = self._last_start + self._interval - time.monotonic()
+            if delay > 0:
+                await asyncio.sleep(delay)
+            self._last_start = time.monotonic()
 
     async def _ask(self, question: str) -> TargetResult:
+        await self._wait_turn()
         first, self._first = self._first, False  # first call may wake a sleeping app
         return await call_target(
             self.target, question, client=self.http,
