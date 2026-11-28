@@ -91,6 +91,7 @@ export interface CreateRunBody {
   app_type: AppType
   label?: string | null
   description?: Description | null
+  max_rpm?: number | null
 }
 
 export const createRun = (body: CreateRunBody, geminiKey: string, token?: string | null) =>

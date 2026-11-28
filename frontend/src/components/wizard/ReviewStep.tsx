@@ -61,11 +61,16 @@ export function ReviewStep({ token }: { token?: string | null }) {
       setError(`${invalid.length} test(s) have an empty question or expected answer.`)
       return
     }
+    const rpm = s.maxRpm.trim() ? Number(s.maxRpm) : null
+    if (rpm !== null && (!Number.isInteger(rpm) || rpm < 1 || rpm > 600)) {
+      setError('Rate limit must be a whole number between 1 and 600.')
+      return
+    }
     setPhase('starting')
     try {
       const tests = s.tests.map((t, i) => ({ ...t, id: `t${i + 1}` }))
       const { run_id } = await createRun(
-        { target: targetOf(s), tests, app_type: s.appType, label: s.label.trim() || null, description: s.description },
+        { target: targetOf(s), tests, app_type: s.appType, label: s.label.trim() || null, description: s.description, max_rpm: rpm },
         s.geminiKey.trim(),
         token,
       )
@@ -162,6 +167,11 @@ export function ReviewStep({ token }: { token?: string | null }) {
         </Button>
         <Field label="Run label (optional)" hint="Helps you compare versions later, e.g. “v2 – new system prompt”.">
           {(p) => <Input {...p} maxLength={120} className={inputClass} value={s.label} onChange={(e) => set({ label: e.target.value })} />}
+        </Field>
+        <Field label="Your AI's rate limit (optional)" hint="Requests per minute it allows. We space out calls so none get rejected. Leave empty for no limit.">
+          {(p) => (
+            <Input {...p} inputMode="numeric" autoComplete="off" placeholder="e.g. 5…" className="max-w-40" value={s.maxRpm} onChange={(e) => set({ maxRpm: e.target.value.replace(/[^0-9]/g, '') })} />
+          )}
         </Field>
         {error && <Callout tone="bad" title="Can't start the run">{error}</Callout>}
         <StepNav onBack={() => go(2)}>

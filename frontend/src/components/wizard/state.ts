@@ -26,6 +26,8 @@ export interface WizardState {
   keyOk: boolean
   tests: TestCase[]
   label: string
+  /** the target's own rate limit (requests/min); empty = no limit */
+  maxRpm: string
 }
 
 export const STEPS = ['Connect', 'Describe', 'Gemini key', 'Review & run'] as const
@@ -50,6 +52,7 @@ export const initialState: WizardState = {
   keyOk: false,
   tests: [],
   label: '',
+  maxRpm: '',
 }
 
 export type Action =
