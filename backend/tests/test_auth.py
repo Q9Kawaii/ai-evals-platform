@@ -29,7 +29,7 @@ def test_hs256_wrong_secret() -> None:
 
 
 def test_expired() -> None:
-    tok = jwt.encode(claims(exp=int(time.time()) - 10), SECRET, algorithm="HS256")
+    tok = jwt.encode(claims(exp=int(time.time()) - 120), SECRET, algorithm="HS256")
     with pytest.raises(AuthError, match="expired"):
         verify_token(tok, supabase_url=URL, jwt_secret=SECRET)
 
@@ -80,3 +80,14 @@ def test_es256_wrong_key() -> None:
     with pytest.raises(AuthError):
         verify_token(tok, supabase_url=URL, jwt_secret=None,
                      jwks_client=FakeJWKS(other))  # type: ignore[arg-type]
+
+
+def test_small_clock_skew_tolerated() -> None:
+    tok = jwt.encode(claims(iat=int(time.time()) + 10), SECRET, algorithm="HS256")
+    assert verify_token(tok, supabase_url=URL, jwt_secret=SECRET).id == "user-1"
+
+
+def test_large_future_iat_rejected() -> None:
+    tok = jwt.encode(claims(iat=int(time.time()) + 600), SECRET, algorithm="HS256")
+    with pytest.raises(AuthError):
+        verify_token(tok, supabase_url=URL, jwt_secret=SECRET)
