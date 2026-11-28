@@ -14,7 +14,7 @@ export function Demo() {
     <RunDashboard
       run={state.data}
       eyebrow="Demo · real recorded run"
-      title="PedalPal, a bike-rental support bot"
+      title={state.data.label || 'Demo run'}
       actions={
         <ButtonLink to="/new" icon={<ArrowRight className="size-4" aria-hidden />}>
           Test your own AI
@@ -23,9 +23,9 @@ export function Demo() {
       notice={
         <Callout title="What you're looking at">
           <p>
-            A real EvalLens run: Gemini wrote 25 tests from the shop's info sheet, sent them to the bot and graded every
-            answer. The bot was built with flaws on purpose (a wrong price, an invented shuttle service, it obeys prompt
-            injection), so you can see how each one shows up.
+            A real EvalLens run against a live document Q&amp;A app: a PDF study assistant (FastAPI + Gemini) that answers
+            from notes a student uploads. Gemini wrote the tests from the same notes, EvalLens sent each one to the
+            assistant's public API and graded every answer. Open a failure below to see exactly what went wrong.
           </p>
         </Callout>
       }

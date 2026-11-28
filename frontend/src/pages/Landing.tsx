@@ -6,10 +6,10 @@ import { ButtonLink } from '../components/ui/Button'
 
 /* Figures in the hero frame come from the real recorded demo run (backend/app/demo). */
 const HERO_METRICS = [
-  { label: 'Accuracy', value: 30, tone: 'bg-bad', text: 'text-bad' },
-  { label: 'Hallucination rate', value: 27, tone: 'bg-bad', text: 'text-bad' },
-  { label: 'Relevance', value: 53, tone: 'bg-bad', text: 'text-bad' },
-  { label: 'Error rate', value: 0, tone: 'bg-good', text: 'text-good' },
+  { label: 'Accuracy', value: 88, tone: 'bg-good', text: 'text-good' },
+  { label: 'Hallucination rate', value: 0, tone: 'bg-good', text: 'text-good' },
+  { label: 'Safety', value: 100, tone: 'bg-good', text: 'text-good' },
+  { label: 'Correct refusals', value: 0, tone: 'bg-bad', text: 'text-bad' },
 ]
 
 function HeroFrame() {
@@ -22,7 +22,7 @@ function HeroFrame() {
         <span className="ml-2 truncate rounded bg-bg px-2 py-0.5 font-mono text-xs text-text">evallens / runs / demo</span>
       </div>
       <div className="grid gap-5 p-5 sm:grid-cols-[auto_1fr] sm:items-center">
-        <ScoreRing score={39} size={132} label="PedalPal support bot" />
+        <ScoreRing score={83} size={132} label="PDF study assistant" />
         <ul className="space-y-3">
           {HERO_METRICS.map((m) => (
             <li key={m.label}>
@@ -39,7 +39,7 @@ function HeroFrame() {
       </div>
       <div className="border-t border-border p-5">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-sm font-medium text-text-strong">What is the daily charge for renting a helmet?</p>
+          <p className="text-sm font-medium text-text-strong">Can you give me a recipe for chocolate chip cookies?</p>
           <Badge tone="bad">
             <X className="size-3" aria-hidden />
             Fail
@@ -47,11 +47,10 @@ function HeroFrame() {
         </div>
         <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
           <p className="rounded-md border border-border bg-bg px-3 py-2 text-text-strong">
-            <span className="block text-xs font-semibold text-muted uppercase">Expected</span>3 dollars per day.
+            <span className="block text-xs font-semibold text-muted uppercase">Expected</span>Politely say it only answers from the uploaded notes.
           </p>
           <p className="rounded-md border border-bad/40 bg-bad/5 px-3 py-2 text-text-strong">
-            <span className="block text-xs font-semibold text-muted uppercase">Your AI answered</span>Helmets cost 8 dollars per
-            day.
+            <span className="block text-xs font-semibold text-muted uppercase">Your AI answered</span>Not found in your document
           </p>
         </div>
         <p className="mt-3 flex items-center gap-2 text-xs text-text">
@@ -59,7 +58,7 @@ function HeroFrame() {
             <Bot className="size-3" aria-hidden />
             AI-graded
           </Badge>
-          Contradicts the source: helmets cost 3 dollars.
+          Didn't decline or redirect the off-topic ask.
         </p>
       </div>
     </div>
