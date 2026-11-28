@@ -91,3 +91,17 @@ def test_job_store_cap() -> None:
     store.create(1)
     store.create(1)
     assert len(store) == 2 and store.get(a.id) is None
+
+
+@respx.mock
+async def test_on_done_runs_before_status_done() -> None:
+    respx.post(URL).mock(return_value=httpx.Response(200, json={"answer": "It costs 12 dollars."}))
+    store = JobStore()
+    job = store.create(1)
+    seen: list[str] = []
+
+    async def hook(j):  # noqa: ANN001, ANN202
+        seen.append(j.status)
+
+    await run_job(job, runner(FakeLLM()), [tc(1, "factual", "Q", "12 dollars")], on_done=hook)
+    assert seen == ["running"] and job.status == "done"

@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
+from collections.abc import Awaitable, Callable
 
 import httpx
 
@@ -80,7 +81,9 @@ class Runner:
         return row
 
 
-async def run_job(job: Job, runner: Runner, tests: list[TestCase]) -> None:
+async def run_job(job: Job, runner: Runner, tests: list[TestCase],
+                  on_done: Callable[[Job], Awaitable[None]] | None = None) -> None:
+    """`on_done` (e.g. saving to history) runs before the job reports `done`."""
     job.status = "running"
     sem = asyncio.Semaphore(runner.s.run_concurrency)
     results: dict[str, ResultRow] = {}
@@ -104,6 +107,8 @@ async def run_job(job: Job, runner: Runner, tests: list[TestCase]) -> None:
             await worker(tests[0])
         await asyncio.gather(*(worker(t) for t in tests[1:]))
         job.metrics = compute_metrics(job.rows)
+        if on_done is not None:
+            await on_done(job)
         job.status = "done"
     except Exception as e:  # noqa: BLE001
         job.status, job.error = "failed", f"Run failed: {type(e).__name__}"

@@ -97,12 +97,15 @@ def save_request(job: Job, user_id: str) -> SaveRequest:
 
 
 async def run_and_save(job: Job, runner: Runner, tests: list[TestCase], repo: Repo | None) -> None:
-    await run_job(job, runner, tests)
-    if job.status == "done" and job.user_id and repo is not None:
+    async def save(j: Job) -> None:
+        if not (j.user_id and repo is not None):
+            return
         try:
-            job.saved_run_id = await repo.save_run(save_request(job, job.user_id))
+            j.saved_run_id = await repo.save_run(save_request(j, j.user_id))
         except RepoError as e:  # the run is still viewable; the user can retry "Save"
             log.warning("auto-save failed: %s", e)
+
+    await run_job(job, runner, tests, on_done=save)
 
 
 @router.post("", response_model=RunCreated, status_code=202)
