@@ -37,19 +37,23 @@ async def public(host: str, port: int) -> list[str]:
     return ["93.184.216.34"]
 
 
-def paced_client(seconds: float) -> httpx.AsyncClient:
-    """One request at a time, at least `seconds` apart (for targets with strict rate limits)."""
-    lock = asyncio.Lock()
-    last = [0.0]
+class PacedRunner(Runner):
+    """Waits so target calls are at least `pace` seconds apart. The wait happens before the
+    call starts, so it is not counted in the measured latency."""
 
-    async def wait_turn(request: httpx.Request) -> None:
-        async with lock:
-            delay = last[0] + seconds - time.monotonic()
+    def __init__(self, *args: object, pace: float, **kw: object) -> None:
+        super().__init__(*args, **kw)  # type: ignore[arg-type]
+        self._pace = pace
+        self._lock = asyncio.Lock()
+        self._last = 0.0
+
+    async def _ask(self, question: str):  # noqa: ANN202
+        async with self._lock:
+            delay = self._last + self._pace - time.monotonic()
             if delay > 0:
                 await asyncio.sleep(delay)
-            last[0] = time.monotonic()
-
-    return httpx.AsyncClient(event_hooks={"request": [wait_turn]})
+            self._last = time.monotonic()
+        return await super()._ask(question)
 
 
 def mock_client() -> httpx.AsyncClient:
@@ -91,11 +95,14 @@ async def main() -> None:
     print(f"Generating {a.n} tests with {s.gemini_model}...")
     tests = await generate_tests(llm, desc, a.type, a.n, sample)
     print(f"Running {len(tests)} tests...")
-    http = mock_client() if a.mock else (paced_client(a.pace) if a.pace else None)
+    http = mock_client() if a.mock else None
+    target = TargetConfig(url=a.url, response_path=a.path, body_template=a.body)
+    resolver = public if a.mock else default_resolver
     if a.pace:
         s = s.model_copy(update={"run_concurrency": 1})
-    runner = Runner(TargetConfig(url=a.url, response_path=a.path, body_template=a.body), llm, s,
-                    resolver=public if a.mock else default_resolver, http=http)
+        runner: Runner = PacedRunner(target, llm, s, resolver=resolver, http=http, pace=a.pace)
+    else:
+        runner = Runner(target, llm, s, resolver=resolver, http=http)
     job = JobStore().create(len(tests), app_type=a.type, label=a.label, target_url=a.url)
     await run_job(job, runner, tests)
     out = job_out(job).model_dump()
