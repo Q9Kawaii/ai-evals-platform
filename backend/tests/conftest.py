@@ -4,6 +4,9 @@ import os
 os.environ["ALLOW_LOCAL_TARGETS"] = "false"
 os.environ["ENV"] = "test"
 os.environ["DEMO_GEMINI_KEY"] = ""
+os.environ["SUPABASE_URL"] = ""
+os.environ["SUPABASE_SERVICE_ROLE_KEY"] = ""
+os.environ["SUPABASE_JWT_SECRET"] = ""
 
 import pytest
 from fastapi.testclient import TestClient

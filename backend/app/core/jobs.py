@@ -28,6 +28,12 @@ class Job:
     created_at: float = field(default_factory=time.time)
     finished_at: float | None = None
     saved_run_id: str | None = None
+    # what's needed to save the run to history (header values are never kept)
+    method: str = "POST"
+    body_template: str = ""
+    response_path: str = "answer"
+    description: dict[str, Any] = field(default_factory=dict)
+    tests: list[dict[str, Any]] = field(default_factory=list)
 
 
 class JobStore:
