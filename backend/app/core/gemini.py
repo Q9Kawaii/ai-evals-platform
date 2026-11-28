@@ -20,7 +20,7 @@ API_BASE = "https://generativelanguage.googleapis.com/v1beta"
 _SEMAPHORE = asyncio.Semaphore(4)
 _RETRY_STATUS = {429, 500, 502, 503, 504}
 
-_KEY_PATTERN = re.compile(r"AIza[0-9A-Za-z_\-]{20,}")
+_KEY_PATTERN = re.compile(r"(?:AIza|AQ\.)[0-9A-Za-z_\-]{20,}")
 
 
 class GeminiError(Exception):
