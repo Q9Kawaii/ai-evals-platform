@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowDownRight, ArrowUpRight, GitCompare, History as HistoryIcon, Link2, Minus, Plus } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, GitCompare, History as HistoryIcon, Link2, Plus } from 'lucide-react'
 import { ErrorState, Loading } from '../components/PageState'
 import { Badge } from '../components/ui/Badge'
 import { ButtonLink } from '../components/ui/Button'
@@ -8,7 +8,7 @@ import { Card, CardHeader } from '../components/ui/Card'
 import { useAsync } from '../hooks/useAsync'
 import { listApps, listRuns, type AppSummary, type RunSummary } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { fmtMs, fmtPct, SCORE_METRICS, tone, TONE_TEXT } from '../lib/metrics'
+import { fmtDelta, fmtMs, fmtPct, SCORE_METRICS, tone, TONE_TEXT } from '../lib/metrics'
 
 const dateFmt = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 const fmtDate = (iso: string | null) => (iso ? dateFmt.format(new Date(iso)) : '—')
@@ -60,17 +60,16 @@ function AppList({ apps, selected, onSelect }: { apps: AppSummary[]; selected: s
   )
 }
 
-function Delta({ a, b, inverted }: { a: number | null | undefined; b: number | null | undefined; inverted?: boolean }) {
-  if (a == null || b == null) return <span className="text-muted">—</span>
-  const d = b - a
-  if (Math.abs(d) < 0.5) return <span className="inline-flex items-center gap-1 text-text"><Minus className="size-3.5" aria-hidden />0</span>
-  const better = inverted ? d < 0 : d > 0
-  const Icon = d > 0 ? ArrowUpRight : ArrowDownRight
+function Delta({ a, b, inverted, unit }: { a: number | null | undefined; b: number | null | undefined; inverted?: boolean; unit: 'ms' | 'pts' | 'score' }) {
+  const r = fmtDelta(a, b, unit)
+  if (r == null) return <span className="text-muted">—</span>
+  if (r.d === 0) return <span className="text-text">{r.text}</span>
+  const better = inverted ? r.d < 0 : r.d > 0
+  const Icon = r.d > 0 ? ArrowUpRight : ArrowDownRight
   return (
     <span className={`tabular inline-flex items-center gap-1 font-semibold ${better ? 'text-good' : 'text-bad'}`}>
       <Icon className="size-3.5" aria-hidden />
-      {d > 0 ? '+' : ''}
-      {Math.round(d)}
+      {r.text}
       <span className="sr-only">{better ? '(better)' : '(worse)'}</span>
     </span>
   )
@@ -107,7 +106,7 @@ function Compare({ a, b }: { a: RunSummary; b: RunSummary }) {
                 <td className="tabular px-3 py-2.5 text-right font-mono text-text-strong">{fmt(a.metrics[r.key], r.ms, r.key)}</td>
                 <td className="tabular px-3 py-2.5 text-right font-mono text-text-strong">{fmt(b.metrics[r.key], r.ms, r.key)}</td>
                 <td className="px-5 py-2.5 text-right">
-                  <Delta a={a.metrics[r.key]} b={b.metrics[r.key]} inverted={r.inverted} />
+                  <Delta a={a.metrics[r.key]} b={b.metrics[r.key]} inverted={r.inverted} unit={r.ms ? 'ms' : r.key === 'overall_score' ? 'score' : 'pts'} />
                 </td>
               </tr>
             ))}

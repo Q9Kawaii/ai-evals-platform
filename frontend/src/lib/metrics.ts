@@ -57,6 +57,17 @@ export const fmtPct = (v: number | null | undefined) => (v == null ? '—' : `${
 export const fmtMs = (v: number | null | undefined) =>
   v == null ? '—' : v >= 1000 ? `${(v / 1000).toFixed(1)} s` : `${Math.round(v)} ms`
 
+/** Change from run A to run B, with a unit. Returns null when either side is missing. */
+export function fmtDelta(a: number | null | undefined, b: number | null | undefined, unit: 'ms' | 'pts' | 'score') {
+  if (a == null || b == null) return null
+  const d = b - a
+  if (Math.abs(d) < 0.5) return { d: 0, text: 'No change' }
+  const sign = d > 0 ? '+' : '−'
+  const abs = Math.abs(d)
+  const body = unit === 'ms' ? (abs >= 1000 ? `${(abs / 1000).toFixed(1)} s` : `${Math.round(abs)} ms`) : unit === 'pts' ? `${Math.round(abs)} pts` : `${Math.round(abs)}`
+  return { d, text: `${sign}${body}` }
+}
+
 export function radarData(m: Metrics) {
   return SCORE_METRICS.filter((x) => m[x.key] != null).map((x) => ({
     metric: x.label.replace(' rate', ''),
