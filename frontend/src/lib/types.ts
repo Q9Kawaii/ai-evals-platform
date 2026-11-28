@@ -118,4 +118,5 @@ export interface Run {
   metrics: Metrics
   results: ResultRow[]
   saved_run_id?: string | null
+  share_token?: string | null
 }

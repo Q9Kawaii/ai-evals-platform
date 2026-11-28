@@ -90,6 +90,7 @@ export interface CreateRunBody {
   tests: TestCase[]
   app_type: AppType
   label?: string | null
+  description?: Description | null
 }
 
 export const createRun = (body: CreateRunBody, geminiKey: string, token?: string | null) =>
@@ -98,3 +99,38 @@ export const createRun = (body: CreateRunBody, geminiKey: string, token?: string
 export const getRunStatus = (id: string) => apiFetch<RunStatus>(`/runs/${encodeURIComponent(id)}/status`)
 export const getRun = (id: string) => apiFetch<Run>(`/runs/${encodeURIComponent(id)}`)
 export const getDemo = () => apiFetch<Run>('/demo')
+
+/* ---- accounts (Phase 5) ---- */
+export interface AppSummary {
+  id: string
+  name: string
+  url: string
+  app_type: AppType
+  run_count: number
+  last_run_at: string | null
+  last_score: number | null
+}
+
+export interface RunSummary {
+  id: string
+  app_id: string
+  label: string | null
+  overall_score: number | null
+  metrics: Run['metrics']
+  created_at: string
+  shared: boolean
+}
+
+export const getRunAuthed = (id: string, token?: string | null) =>
+  apiFetch<Run>(`/runs/${encodeURIComponent(id)}`, { token })
+export const saveRun = (id: string, token: string) =>
+  apiFetch<Run>(`/runs/${encodeURIComponent(id)}/save`, { method: 'POST', token })
+export const listApps = (token: string) => apiFetch<AppSummary[]>('/history/apps', { token })
+export const listRuns = (appId: string, token: string) =>
+  apiFetch<RunSummary[]>(`/history/apps/${encodeURIComponent(appId)}/runs`, { token })
+export const setShare = (runId: string, enabled: boolean, token: string) =>
+  apiFetch<{ share_token: string | null }>(`/runs/${encodeURIComponent(runId)}/share`, {
+    method: enabled ? 'POST' : 'DELETE',
+    token,
+  })
+export const getShared = (token: string) => apiFetch<Run>(`/share/${encodeURIComponent(token)}`)
