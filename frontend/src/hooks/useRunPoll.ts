@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ApiError, getRun, getRunStatus } from '../lib/api'
+import { ApiError, getRunAuthed, getRunStatus } from '../lib/api'
 import type { Run, RunStatus } from '../lib/types'
 
 export type PollState =
@@ -9,8 +9,9 @@ export type PollState =
 
 const INTERVAL_MS = 1500
 
-/** Polls /runs/{id}/status every 1.5 s, then loads the full run once it finishes. */
-export function useRunPoll(id: string): PollState {
+/** Polls /runs/{id}/status every 1.5 s, then loads the full run. Saved runs (no live job)
+ *  are loaded directly for their signed-in owner. */
+export function useRunPoll(id: string, token?: string | null): PollState {
   const [state, setState] = useState<PollState>({ phase: 'polling', status: null, since: Date.now() })
 
   useEffect(() => {
@@ -20,13 +21,22 @@ export function useRunPoll(id: string): PollState {
     const since = Date.now()
     setState({ phase: 'polling', status: null, since })
 
+    const loadSaved = async () => {
+      try {
+        const run = await getRunAuthed(id, token)
+        if (live) setState({ phase: 'done', run })
+      } catch (e) {
+        if (live) setState({ phase: 'error', error: e instanceof Error ? e.message : String(e), expired: true })
+      }
+    }
+
     const tick = async () => {
       try {
         const status = await getRunStatus(id)
         failures = 0
         if (!live) return
         if (status.status === 'done') {
-          const run = await getRun(id)
+          const run = await getRunAuthed(id, token)
           if (live) setState({ phase: 'done', run })
           return
         }
@@ -38,7 +48,7 @@ export function useRunPoll(id: string): PollState {
       } catch (e) {
         if (!live) return
         if (e instanceof ApiError && e.status === 404) {
-          setState({ phase: 'error', error: e.message, expired: true })
+          await loadSaved()
           return
         }
         if (++failures >= 8) {
@@ -53,7 +63,7 @@ export function useRunPoll(id: string): PollState {
       live = false
       clearTimeout(timer)
     }
-  }, [id])
+  }, [id, token])
 
   return state
 }

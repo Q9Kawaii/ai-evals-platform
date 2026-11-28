@@ -6,10 +6,12 @@ import { ButtonLink } from '../components/ui/Button'
 import { Callout } from '../components/ui/Callout'
 import { useRunPoll } from '../hooks/useRunPoll'
 import { RunActions } from '../components/RunActions'
+import { useAuth } from '../lib/auth'
 
 export function RunPage() {
   const { id = '' } = useParams()
-  const state = useRunPoll(id)
+  const { session, loading } = useAuth()
+  const state = useRunPoll(id, loading ? undefined : session?.access_token)
 
   if (state.phase === 'polling') return <RunProgress status={state.status} since={state.since} />
   if (state.phase === 'error')

@@ -65,7 +65,7 @@ export function ReviewStep({ token }: { token?: string | null }) {
     try {
       const tests = s.tests.map((t, i) => ({ ...t, id: `t${i + 1}` }))
       const { run_id } = await createRun(
-        { target: targetOf(s), tests, app_type: s.appType, label: s.label.trim() || null },
+        { target: targetOf(s), tests, app_type: s.appType, label: s.label.trim() || null, description: s.description },
         s.geminiKey.trim(),
         token,
       )
