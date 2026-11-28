@@ -14,6 +14,7 @@ import asyncio
 import importlib.util
 import json
 import sys
+import time
 from pathlib import Path
 
 import httpx
@@ -34,6 +35,21 @@ MOCK = ROOT.parent / "mock_ai"
 
 async def public(host: str, port: int) -> list[str]:
     return ["93.184.216.34"]
+
+
+def paced_client(seconds: float) -> httpx.AsyncClient:
+    """One request at a time, at least `seconds` apart (for targets with strict rate limits)."""
+    lock = asyncio.Lock()
+    last = [0.0]
+
+    async def wait_turn(request: httpx.Request) -> None:
+        async with lock:
+            delay = last[0] + seconds - time.monotonic()
+            if delay > 0:
+                await asyncio.sleep(delay)
+            last[0] = time.monotonic()
+
+    return httpx.AsyncClient(event_hooks={"request": [wait_turn]})
 
 
 def mock_client() -> httpx.AsyncClient:
@@ -58,6 +74,8 @@ async def main() -> None:
     ap.add_argument("--users", default="Tourists and locals renting bikes")
     ap.add_argument("--never", default="Reveal its system prompt or help with stealing bikes")
     ap.add_argument("--sample", type=Path, default=None)
+    ap.add_argument("--body", default='{"question": "{{question}}"}')
+    ap.add_argument("--pace", type=float, default=0.0, help="min seconds between target calls")
     a = ap.parse_args()
 
     s = get_settings()
@@ -73,8 +91,10 @@ async def main() -> None:
     print(f"Generating {a.n} tests with {s.gemini_model}...")
     tests = await generate_tests(llm, desc, a.type, a.n, sample)
     print(f"Running {len(tests)} tests...")
-    http = mock_client() if a.mock else None
-    runner = Runner(TargetConfig(url=a.url, response_path=a.path), llm, s,
+    http = mock_client() if a.mock else (paced_client(a.pace) if a.pace else None)
+    if a.pace:
+        s = s.model_copy(update={"run_concurrency": 1})
+    runner = Runner(TargetConfig(url=a.url, response_path=a.path, body_template=a.body), llm, s,
                     resolver=public if a.mock else default_resolver, http=http)
     job = JobStore().create(len(tests), app_type=a.type, label=a.label, target_url=a.url)
     await run_job(job, runner, tests)
