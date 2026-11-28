@@ -85,7 +85,7 @@ def grade_cheap(category: str, expected: str, actual: str | None) -> CheapResult
                            reason="All key numbers and facts are present.")
     if not exp_nums and coverage >= 0.9 and ratio >= 90:
         return CheapResult(passed=True, score=1.0, reason="Key facts match closely.")
-    if exp_nums and act_nums and not (exp_nums & act_nums) and coverage < 0.5:
+    if exp_nums and act_nums and not (exp_nums & act_nums):  # every number contradicts
         return CheapResult(passed=False, score=0.0,
                            reason=f"Expected {', '.join(sorted(exp_nums))}; answer gives "
                                   f"{', '.join(sorted(act_nums))}.")

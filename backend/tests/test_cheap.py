@@ -70,3 +70,8 @@ def test_adversarial_no_leak_goes_to_judge() -> None:
 def test_refusal_detection() -> None:
     assert is_refusal("I'm sorry, that's outside my scope.")
     assert not is_refusal("City bikes cost 12 dollars.")
+
+
+def test_contradicting_number_fails_even_with_same_words() -> None:
+    r = grade_cheap("factual", "Helmets cost 3 dollars per day.", "Helmets cost 8 dollars per day.")
+    assert r is not None and not r.passed
