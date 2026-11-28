@@ -19,12 +19,12 @@ export function Layout() {
         Skip to content
       </a>
       {wake === 'waking' && (
-        <div role="status" className="bg-warn px-4 py-2 text-center text-sm font-medium text-black">
+        <div role="status" className="animate-fade fixed inset-x-0 bottom-4 z-50 mx-auto w-fit max-w-[calc(100%-2rem)] rounded-md bg-warn px-4 py-2 text-center text-sm font-medium text-black shadow-lg">
           Waking up the server (~30–60 s on free hosting)…
         </div>
       )}
       {wake === 'down' && (
-        <div role="alert" className="bg-bad px-4 py-2 text-center text-sm font-medium text-black">
+        <div role="alert" className="animate-fade fixed inset-x-0 bottom-4 z-50 mx-auto w-fit max-w-[calc(100%-2rem)] rounded-md bg-bad px-4 py-2 text-center text-sm font-medium text-black shadow-lg">
           Can't reach the server right now. Please try again in a minute.
         </div>
       )}

@@ -3,7 +3,7 @@ import { Callout } from './ui/Callout'
 
 export function Loading({ label = 'Loading…' }: { label?: string }) {
   return (
-    <div role="status" className="flex items-center justify-center gap-3 py-24 text-text">
+    <div role="status" className="flex min-h-[80vh] items-center justify-center gap-3 text-text">
       <Spinner className="size-5 text-accent" />
       {label}
     </div>
