@@ -33,6 +33,7 @@ class ProbePair(BaseModel):
 
 
 class TestCase(BaseModel):
+    __test__ = False  # not a pytest class
     id: str = ""
     question: str = Field(min_length=1, max_length=2000)
     expected_answer: str = Field(min_length=1, max_length=4000)
