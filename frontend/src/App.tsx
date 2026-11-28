@@ -1,11 +1,13 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Contained, Layout } from './components/Layout'
 import { Demo } from './pages/Demo'
+import { History } from './pages/History'
 import { Landing } from './pages/Landing'
-import { NotFound } from './pages/NotFound'
-import { Placeholder } from './pages/Placeholder'
+import { Login } from './pages/Login'
 import { NewRun } from './pages/NewRun'
+import { NotFound } from './pages/NotFound'
 import { RunPage } from './pages/RunPage'
+import { SharedRun } from './pages/SharedRun'
 
 export default function App() {
   return (
@@ -17,9 +19,9 @@ export default function App() {
             <Route path="demo" element={<Demo />} />
             <Route path="new" element={<NewRun />} />
             <Route path="runs/:id" element={<RunPage />} />
-            <Route path="history" element={<Placeholder title="History" />} />
-            <Route path="login" element={<Placeholder title="Sign in" />} />
-            <Route path="share/:token" element={<Placeholder title="Shared run" />} />
+            <Route path="history" element={<History />} />
+            <Route path="login" element={<Login />} />
+            <Route path="share/:token" element={<SharedRun />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Route>
