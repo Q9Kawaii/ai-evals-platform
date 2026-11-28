@@ -105,3 +105,24 @@ async def test_on_done_runs_before_status_done() -> None:
 
     await run_job(job, runner(FakeLLM()), [tc(1, "factual", "Q", "12 dollars")], on_done=hook)
     assert seen == ["running"] and job.status == "done"
+
+
+@respx.mock
+async def test_max_rpm_spaces_calls_without_inflating_latency(monkeypatch) -> None:  # noqa: ANN001
+    import app.core.runner as rmod
+
+    respx.post(URL).mock(return_value=httpx.Response(200, json={"answer": "12 dollars"}))
+    clock = [1000.0]
+    waits: list[float] = []
+
+    async def fake_sleep(s: float) -> None:
+        waits.append(s)
+        clock[0] += s
+
+    monkeypatch.setattr(rmod.asyncio, "sleep", fake_sleep)
+    monkeypatch.setattr(rmod.time, "monotonic", lambda: clock[0])
+    r = Runner(TargetConfig(url=URL), FakeLLM(), Settings(), resolver=public_resolver, max_rpm=6)
+    for i in range(3):
+        row = await r.run_one(tc(i, "factual", "Q", "12 dollars"))
+        assert row.latency_ms is not None and row.latency_ms < 5000
+    assert len(waits) == 2 and all(abs(w - 10.5) < 0.01 for w in waits)

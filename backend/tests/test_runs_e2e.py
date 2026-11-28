@@ -136,3 +136,9 @@ def test_blocked_target_fails_every_test(api: TestClient) -> None:
                                 "tests": TESTS[:2]}, headers=KEY)
     run = api.get(f"/runs/{r.json()['run_id']}").json()
     assert all(x["error"] for x in run["results"]) and run["metrics"]["error_rate"] == 100.0
+
+
+def test_run_rejects_bad_max_rpm(api: TestClient) -> None:
+    r = api.post("/runs", json={"target": {"url": URL}, "tests": TESTS[:1], "max_rpm": 0},
+                 headers=KEY)
+    assert r.status_code == 422
