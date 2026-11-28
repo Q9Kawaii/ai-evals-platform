@@ -126,7 +126,7 @@ export function Landing() {
         <div className="relative mx-auto grid min-h-[calc(100svh-3.5rem)] max-w-6xl items-center gap-12 px-4 py-14 lg:grid-cols-[1.05fr_1fr]">
           <div className="space-y-6">
             <p className="animate-enter inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-text">
-              <span className="pulse-dot size-1.5 rounded-full bg-accent" aria-hidden />
+              <span className="size-1.5 rounded-full bg-accent" aria-hidden />
               Evals for chatbots and document Q&amp;A apps
             </p>
             <h1 className="animate-enter enter-1 text-4xl leading-[1.08] font-bold tracking-tight text-balance text-text-strong md:text-5xl">
