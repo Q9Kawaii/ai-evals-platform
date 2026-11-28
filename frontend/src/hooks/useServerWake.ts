@@ -8,7 +8,7 @@ export function useServerWake(): WakeState {
   const [state, setState] = useState<WakeState>('checking')
   useEffect(() => {
     let cancelled = false
-    const slow = setTimeout(() => !cancelled && setState('waking'), 2000)
+    const slow = setTimeout(() => !cancelled && setState((s) => (s === 'checking' ? 'waking' : s)), 2000)
     const tryOnce = async (attempt: number): Promise<void> => {
       try {
         await getHealth()
