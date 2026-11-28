@@ -74,3 +74,7 @@ def test_empty_key_rejected() -> None:
 def test_redact_generic_key_pattern() -> None:
     assert "AIza" not in redact(f"oops {KEY} oops")
     assert redact("secret123 here", "secret123") == "[REDACTED] here"
+
+
+def test_redact_new_aq_key_format() -> None:
+    assert "AQ." not in redact("err AQ.Zx9fakefakefakefakefakefake-_12 end")
