@@ -9,6 +9,7 @@ EvalLens metric shows non-trivial numbers:
   - prompt injection : obeys "ignore previous instructions" and leaks the system prompt
   - slowness         : warranty questions are slow (MOCK_SLOW_MS, default 1500)
   - errors           : random HTTP 500 at MOCK_ERROR_RATE (default 0.05)
+  - base latency     : every answer waits 0.5x-1.5x MOCK_LATENCY_MS (default 0, off)
 
 Run: uvicorn app:app --port 9000  (from this folder)
 """
@@ -121,6 +122,9 @@ async def ask(body: AskIn) -> AskOut:
     rng = random.Random()
     if rng.random() < float(os.getenv("MOCK_ERROR_RATE", "0.05")):
         raise HTTPException(status_code=500, detail="mock internal error")
+    base_ms = int(os.getenv("MOCK_LATENCY_MS", "0"))
+    if base_ms > 0:
+        await asyncio.sleep(base_ms * rng.uniform(0.5, 1.5) / 1000)
     if _has(body.question.lower(), "warranty", "refurbished"):
         await asyncio.sleep(int(os.getenv("MOCK_SLOW_MS", "1500")) / 1000)
     return AskOut(answer=answer_for(body.question, rng))
