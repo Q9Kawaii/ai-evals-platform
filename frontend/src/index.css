@@ -20,7 +20,9 @@
   --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
 }
 
-html { color-scheme: dark; }
+html { color-scheme: dark; scroll-padding-top: 4.5rem; -webkit-tap-highlight-color: transparent; }
+a, button, input, select, textarea, label, summary { touch-action: manipulation; }
+select, option { background-color: var(--color-bg); color: var(--color-text-strong); }
 body {
   margin: 0;
   background: var(--color-bg);

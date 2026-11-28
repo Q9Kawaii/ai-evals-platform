@@ -77,7 +77,7 @@ export function KeyStep() {
                 autoComplete="off"
                 spellCheck={false}
                 className="font-mono"
-                placeholder="Paste your key"
+                placeholder="Paste your key…"
                 value={s.geminiKey}
                 onChange={(e) => set({ geminiKey: e.target.value })}
               />

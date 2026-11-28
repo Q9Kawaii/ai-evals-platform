@@ -111,7 +111,7 @@ export function ConnectStep() {
             <div key={h.id} className="flex gap-2">
               <Input
                 aria-label={`Header ${i + 1} name`}
-                placeholder="Authorization"
+                placeholder="Authorization…"
                 className="font-mono"
                 value={h.key}
                 onChange={(e) => set({ headers: s.headers.map((x) => (x.id === h.id ? { ...x, key: e.target.value } : x)) })}

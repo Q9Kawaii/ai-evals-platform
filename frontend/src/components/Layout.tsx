@@ -31,7 +31,7 @@ export function Layout() {
         <nav aria-label="Main" className="mx-auto flex h-14 max-w-6xl items-center gap-1 px-4">
           <Link to="/" className="mr-3 flex items-center gap-2 text-lg font-bold text-text-strong" aria-label="EvalLens home">
             <Logo />
-            <span className="hidden sm:inline">
+            <span className="hidden sm:inline" translate="no">
               Eval<span className="text-accent">Lens</span>
             </span>
           </Link>

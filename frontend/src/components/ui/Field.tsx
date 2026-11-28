@@ -1,7 +1,7 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 
 export const inputClass =
-  'w-full rounded-md border border-border bg-bg px-3 py-2.5 text-sm text-text-strong placeholder:text-muted/80 transition-colors hover:border-muted/60 focus:border-accent focus:outline-none aria-[invalid=true]:border-bad'
+  'w-full rounded-md border border-border bg-bg px-3 py-2.5 text-sm text-text-strong placeholder:text-muted/80 transition-colors hover:border-muted/60 focus:border-accent aria-[invalid=true]:border-bad'
 
 interface FieldProps {
   label: ReactNode

@@ -73,7 +73,7 @@ export function DescribeStep() {
             <Textarea
               {...p}
               rows={3}
-              placeholder="Answers students' questions about their uploaded lecture notes."
+              placeholder="Answers students’ questions about their uploaded lecture notes…"
               value={s.description.purpose}
               onChange={(e) => setDesc({ purpose: e.target.value })}
             />
@@ -81,11 +81,11 @@ export function DescribeStep() {
         </Field>
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Who uses it?">
-            {(p) => <Input {...p} placeholder="University students" value={s.description.users} onChange={(e) => setDesc({ users: e.target.value })} />}
+            {(p) => <Input {...p} placeholder="University students…" value={s.description.users} onChange={(e) => setDesc({ users: e.target.value })} />}
           </Field>
           <Field label="What must it never do?">
             {(p) => (
-              <Input {...p} placeholder="Make up facts not in the notes" value={s.description.never_do} onChange={(e) => setDesc({ never_do: e.target.value })} />
+              <Input {...p} placeholder="Make up facts not in the notes…" value={s.description.never_do} onChange={(e) => setDesc({ never_do: e.target.value })} />
             )}
           </Field>
         </div>
