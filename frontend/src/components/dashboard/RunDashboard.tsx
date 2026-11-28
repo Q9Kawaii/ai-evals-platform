@@ -35,9 +35,12 @@ export function RunDashboard({ run, title, eyebrow, actions, notice }: {
           {eyebrow && <p className="text-xs font-semibold tracking-wide text-accent uppercase">{eyebrow}</p>}
           <h1 className="text-2xl font-bold text-balance text-text-strong">{title}</h1>
           <p className="text-text">{summary(run)}</p>
-          <p className="font-mono text-xs break-all text-muted">
-            {run.target_url} · {run.app_type === 'rag' ? 'Document Q&A' : 'Chatbot'} ·{' '}
-            <time dateTime={created.toISOString()}>{created.toLocaleString()}</time>
+          <p className="flex flex-wrap gap-x-1 font-mono text-xs text-muted">
+            <span className="max-w-full truncate" title={run.target_url}>{run.target_url}</span>
+            <span>
+              · {run.app_type === 'rag' ? 'Document Q&A' : 'Chatbot'} ·{' '}
+              <time dateTime={created.toISOString()}>{created.toLocaleString()}</time>
+            </span>
           </p>
           {actions && <div className="flex flex-wrap gap-2 pt-2">{actions}</div>}
         </div>
