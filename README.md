@@ -6,7 +6,9 @@ Point EvalLens at the URL of your chatbot or document Q&A (RAG) app. It uses Gem
 cases, sends them to your app, grades every answer and shows 11 metrics, with each failure next to
 the answer your app should have given.
 
-> **Live demo:** _coming soon_ · **Demo GIF:** _coming soon_ (`docs/demo.gif`)
+> **Live app:** https://evallens-gules.vercel.app · **Demo report:** https://evallens-gules.vercel.app/demo · **API:** https://evallens-api.onrender.com/docs
+>
+> **Demo GIF:** _coming soon_ (`docs/demo.gif`). The API is on a free plan, so the first request after idle can take ~50 s.
 
 ![Landing page](docs/screenshots/landing.png)
 
