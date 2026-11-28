@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173"
     allow_local_targets: bool = False
 
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     demo_gemini_key: SecretStr | None = None
 
     supabase_url: str = ""
