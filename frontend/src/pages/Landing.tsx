@@ -196,7 +196,7 @@ export function Landing() {
               .
             </p>
           </div>
-          <dl className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2">
+          <dl className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 sm:[&>div:last-child:nth-child(odd)]:col-span-2">
             {METRICS.map(([name, desc]) => (
               <div key={name} className="bg-surface p-4">
                 <dt className="flex items-center gap-2 font-semibold text-text-strong">
