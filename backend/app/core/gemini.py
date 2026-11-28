@@ -17,7 +17,7 @@ import httpx
 API_BASE = "https://generativelanguage.googleapis.com/v1beta"
 
 # One shared limiter for all Gemini calls in this process (free-tier friendly).
-_SEMAPHORE = asyncio.Semaphore(4)
+_SEMAPHORE = asyncio.Semaphore(2)
 _RETRY_STATUS = {429, 500, 502, 503, 504}
 
 _KEY_PATTERN = re.compile(r"(?:AIza|AQ\.)[0-9A-Za-z_\-]{20,}")
@@ -44,8 +44,9 @@ class LLMClient(Protocol):
 
 
 class GeminiClient:
-    def __init__(self, api_key: str, model: str, *, timeout: float = 60.0, max_retries: int = 3,
-                 base_delay: float = 1.0, http: httpx.AsyncClient | None = None) -> None:
+    def __init__(self, api_key: str, model: str, *, timeout: float = 60.0, max_retries: int = 4,
+                 base_delay: float = 1.0, max_wait: float = 45.0,
+                 http: httpx.AsyncClient | None = None) -> None:
         if not api_key or not api_key.strip():
             raise GeminiError("Missing Gemini API key.", status=401)
         self._key = api_key.strip()
@@ -53,6 +54,7 @@ class GeminiClient:
         self._timeout = timeout
         self._max_retries = max_retries
         self._base_delay = base_delay
+        self._max_wait = max_wait
         self._http = http
 
     async def generate(self, prompt: str, *, json_mode: bool = False,
@@ -70,6 +72,7 @@ class GeminiClient:
         url = f"{API_BASE}/models/{self.model}:generateContent"
         headers = {"x-goog-api-key": self._key, "Content-Type": "application/json"}
         last: GeminiError | None = None
+        hint: float | None = None
         for attempt in range(self._max_retries + 1):
             try:
                 async with _SEMAPHORE:
@@ -94,11 +97,37 @@ class GeminiClient:
                 if resp.status_code not in _RETRY_STATUS:
                     raise GeminiError(msg, status=resp.status_code)
                 last = GeminiError(msg, status=resp.status_code)
+                hint = retry_after(resp)
             if attempt < self._max_retries:
                 delay = self._base_delay * (2 ** attempt) + random.uniform(0, self._base_delay / 2)
-                await asyncio.sleep(delay)
+                if hint is not None:  # Google tells us how long to wait on 429
+                    delay = max(delay, hint)
+                    hint = None
+                await asyncio.sleep(min(delay, self._max_wait))
         assert last is not None
         raise last
+
+
+def retry_after(resp: httpx.Response) -> float | None:
+    """Seconds to wait from a `Retry-After` header or Google's RetryInfo `retryDelay` ("17s")."""
+    header = resp.headers.get("retry-after")
+    if header:
+        try:
+            return float(header)
+        except ValueError:
+            pass
+    try:
+        details = resp.json().get("error", {}).get("details", [])
+    except (json.JSONDecodeError, AttributeError):
+        return None
+    for d in details if isinstance(details, list) else []:
+        delay = d.get("retryDelay") if isinstance(d, dict) else None
+        if isinstance(delay, str) and delay.endswith("s"):
+            try:
+                return float(delay[:-1])
+            except ValueError:
+                return None
+    return None
 
 
 def _error_message(resp: httpx.Response) -> str:
