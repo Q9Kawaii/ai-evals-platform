@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useServerWake } from '../hooks/useServerWake'
 import { Logo } from './Logo'
+import { AccountMenu } from './AccountMenu'
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   `btn rounded-md px-3 py-2 text-sm font-medium ${
@@ -38,7 +39,7 @@ export function Layout() {
           <NavLink to="/demo" className={navClass}>Demo</NavLink>
           <NavLink to="/new" className={navClass}>New run</NavLink>
           <NavLink to="/history" className={navClass}>History</NavLink>
-          <NavLink to="/login" className={(s) => `${navClass(s)} ml-auto`}>Sign in</NavLink>
+          <AccountMenu linkClass={navClass} />
         </nav>
       </header>
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
